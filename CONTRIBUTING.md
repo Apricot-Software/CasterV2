@@ -8,7 +8,7 @@ CasterV2 uses a three-branch flow:
 
 - **`dev`** — active development; open feature and fix pull requests against this branch.
 - **`beta`** — staging/pre-release testing; changes are merged from `dev` to `beta` for review before release.
-- **`stable`** — release-ready code; only promoted from `beta`.
+- **`main`** — release-ready code; only promoted from `beta`.
 
 For most contributions, branch off `dev`:
 
