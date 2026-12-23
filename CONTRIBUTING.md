@@ -45,7 +45,7 @@ pytest
 
 ## Pull Request Guidelines
 
-- Target the **`dev`** branch unless fixing an urgent issue on `beta` or `stable`.
+- Target the **`dev`** branch unless fixing an urgent issue on `beta` or `main`.
 - Keep PRs focused—one bug fix or feature per PR makes review much easier.
 - Write a clear title and short description explaining **what** changed and **why**.
 - Include screenshots or a brief note if you changed HTML templates, CSS, or JavaScript.
