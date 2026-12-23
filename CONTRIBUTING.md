@@ -32,7 +32,7 @@ git checkout -b fix/short-description
    cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
    ```
    By default, `DB_MODE=sqlite` uses a local database (`instance/caster.db`), so you don't need PostgreSQL running to develop or test. Never commit your `.env` file or real credentials.
-4. **Optional demo data:** open `/deploy` and use **Seed Demo Users & Posts** to load sample accounts and posts for local testing.
+   (SQLite is the only database implemented.)
 
 ## Checks Before Opening a Pull Request
 
