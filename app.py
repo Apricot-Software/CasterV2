@@ -1,5 +1,6 @@
 # Caster V2
 # Developed by Collin Davis
+import sqlite3
 import threading
 from pathlib import Path
 import time
@@ -66,13 +67,7 @@ def email_alert(subject, body, to):
 
 
 def convert_mentions_to_links(text, postid, sender_username):
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
     c = conn.cursor()
 
     # Regular expression to find mentions in the text
@@ -190,13 +185,7 @@ def search():
     token = request.cookies.get('token')
     print(token)
     if token is not None:
-        conn = psycopg2.connect(
-            host=sql_host,
-            dbname=sql_dbname,
-            user=sql_user,
-            password=sql_password,
-            port=5432
-        )
+        conn = sqlite3.connect("data.db")
         c = conn.cursor()
 
         c.execute('SELECT pfp FROM usercred WHERE token = %s', [token])
@@ -220,13 +209,7 @@ def profile():
     else:
         token = request.cookies.get('token')
 
-        conn = psycopg2.connect(
-            host=sql_host,
-            dbname=sql_dbname,
-            user=sql_user,
-            password=sql_password,
-            port=5432
-        )
+        conn = sqlite3.connect("data.db")
 
         c = conn.cursor()
 
@@ -245,13 +228,7 @@ def smol_profile(profile_user):
     if profile_user == "@":
         return "YOU"
     if profile_user is not None:
-        conn = psycopg2.connect(
-            host=sql_host,
-            dbname=sql_dbname,
-            user=sql_user,
-            password=sql_password,
-            port=5432
-        )
+        conn = sqlite3.connect("data.db")
 
         c = conn.cursor()
 
@@ -274,13 +251,7 @@ def smol_profile(profile_user):
     else:
         token = request.cookies.get('token')
 
-        conn = psycopg2.connect(
-            host=sql_host,
-            dbname=sql_dbname,
-            user=sql_user,
-            password=sql_password,
-            port=5432
-        )
+        conn = sqlite3.connect("data.db")
 
         c = conn.cursor()
 
@@ -309,13 +280,7 @@ def create():
     token = request.cookies.get('token')
     print(token)
     if token is not None:
-        conn = psycopg2.connect(
-            host=sql_host,
-            dbname=sql_dbname,
-            user=sql_user,
-            password=sql_password,
-            port=5432
-        )
+        conn = sqlite3.connect("data.db")
         c = conn.cursor()
 
         c.execute('SELECT pfp FROM usercred WHERE token = %s', [token])
@@ -332,13 +297,7 @@ def create():
 
 @app.route('/settings')
 def settings():
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
     c = conn.cursor()
 
     token = request.cookies.get('token')
@@ -363,13 +322,7 @@ def post():
 
     token = request.cookies.get("token")
 
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
     c = conn.cursor()
 
     c.execute(
@@ -440,13 +393,7 @@ def logout():
 async def post_api():
     page = int(request.args.get("page"))
     page = page * 15
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
     c = conn.cursor()
 
     c.execute("""
@@ -522,13 +469,7 @@ async def post_search_api():
     query = request.args.get("query")
     # page = int(request.args.get("page"))
     # page = page * 15
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
     c = conn.cursor()
     c.execute("""
         SELECT
@@ -603,13 +544,7 @@ async def reply_posts_api():
     refid = request.args.get("refid")
     page = int(request.args.get("page"))
     page = page * 15
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
     c = conn.cursor()
 
     c.execute("""
@@ -688,13 +623,7 @@ def user_post_api():
     page = int(request.args.get("page"))
     page = page * 15
     if user is not None:
-        conn = psycopg2.connect(
-            host=sql_host,
-            dbname=sql_dbname,
-            user=sql_user,
-            password=sql_password,
-            port=5432
-        )
+        conn = sqlite3.connect("data.db")
         c = conn.cursor()
 
         c.execute(
@@ -737,13 +666,7 @@ def user_post_api():
 @app.route('/api/replychain')
 def reply_chain_api():
     id = request.args.get("id")
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
     c = conn.cursor()
 
     global buildLoop
@@ -799,13 +722,7 @@ def reply_chain_api():
 @app.route('/api/replychain/users')
 def reply_chain_users_api():
     id = request.args.get("id")
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
     c = conn.cursor()
 
     buildLoop = True
@@ -851,13 +768,7 @@ def reply_chain_users_api():
 def send_post_api():
     token = request.cookies.get('token')
     if token is not None:
-        conn = psycopg2.connect(
-            host=sql_host,
-            dbname=sql_dbname,
-            user=sql_user,
-            password=sql_password,
-            port=5432
-        )
+        conn = sqlite3.connect("data.db")
 
         c = conn.cursor()
 
@@ -909,13 +820,7 @@ def send_post_api():
 def delete_post_api(post_id):
     token = request.cookies.get('token')
     if token is not None:
-        conn = psycopg2.connect(
-            host=sql_host,
-            dbname=sql_dbname,
-            user=sql_user,
-            password=sql_password,
-            port=5432
-        )
+        conn = sqlite3.connect("data.db")
 
         c = conn.cursor()
 
@@ -971,13 +876,7 @@ def send_reply_post_api():
     token = request.cookies.get('token')
     refid = request.args.get('refid')
     if token is not None:
-        conn = psycopg2.connect(
-            host=sql_host,
-            dbname=sql_dbname,
-            user=sql_user,
-            password=sql_password,
-            port=5432
-        )
+        conn = sqlite3.connect("data.db")
 
         c = conn.cursor()
 
@@ -1019,13 +918,7 @@ def allowed_file(filename):
 def uploadpfp():
     token = request.cookies.get("token")
 
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
 
     c = conn.cursor()
 
@@ -1064,13 +957,7 @@ def updatedisplayname():
 
     token = request.cookies.get("token")
 
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
 
     c = conn.cursor()
 
@@ -1096,13 +983,7 @@ def updatebio():
 
     token = request.cookies.get("token")
 
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
 
     c = conn.cursor()
 
@@ -1130,13 +1011,7 @@ async def validatesignup():
 
     if password == confirm_password:
         try:
-            conn = psycopg2.connect(
-                host=sql_host,
-                dbname=sql_dbname,
-                user=sql_user,
-                password=sql_password,
-                port=5432
-            )
+            conn = sqlite3.connect("data.db")
         except:
             await asyncio.sleep(4)
             return redirect(request.url)
@@ -1206,13 +1081,7 @@ async def validatelogin():
     h.update(bytes(password, encoding="utf-8"))
     hashed_password = h.hexdigest()
     try:
-        conn = psycopg2.connect(
-            host=sql_host,
-            dbname=sql_dbname,
-            user=sql_user,
-            password=sql_password,
-            port=5432
-        )
+        conn = sqlite3.connect("data.db")
     except:
         await asyncio.sleep(4)
         return redirect(request.url)
@@ -1241,8 +1110,7 @@ async def validatelogin():
 @app.route('/verifyemail')
 def verifyemail():
     try:
-        conn = psycopg2.connect(host=sql_host, dbname=sql_dbname, user=sql_user,
-                                password=sql_password, port=5432)
+        conn = sqlite3.connect("data.db")
     except:
         time.sleep(4)
         return redirect(request.url)
