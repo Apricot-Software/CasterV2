@@ -7,9 +7,7 @@ import time
 from castersecrets import sql_host, sql_dbname, sql_user, sql_password, nr_user, nr_pass
 from flask import Flask, jsonify, render_template, redirect, request, url_for, make_response, session, send_file, send_from_directory
 from moviepy.video.io.VideoFileClip import VideoFileClip
-from moviepy.video.fx.all import resize
 import asyncio
-import psycopg2
 import os
 import re
 import hashlib
@@ -30,6 +28,15 @@ app.config['MAX_CONTENT_LENGTH'] = 1 * 1000 * 1000 * 1000
 valid_chars = "".join([string.digits, string.ascii_letters, "_"])
 valid_pass_chars = "".join([string.digits, string.ascii_letters, string.punctuation])
 
+BASE_DIR = Path(__file__)
+DB_PATH = BASE_DIR = Path(__file__)
+SCHEMA_PATH = BASE_DIR / "schema.sql"
+
+def init_db():
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+
+init_db()
 
 def store_post_content(user_id, content):
     sanitized_content = bleach.clean(content, tags=[], attributes={}, protocols=[], strip=True)
@@ -138,21 +145,21 @@ os.makedirs(VIDEO_FOLDER, exist_ok=True)
 def convert_to_high_quality(input_path, output_path):
     def task():
         with VideoFileClip(input_path) as video:
-            video = resize(video, height=1080)  # 1080p
+            video = video.resized(height=1080)  # 1080p
             video.write_videofile(output_path, codec='libx264', bitrate='5000k', audio_bitrate="192k")
     threading.Thread(target=task).start()
 
 def convert_to_med_quality(input_path, output_path):
     def task():
         with VideoFileClip(input_path) as video:
-            video = resize(video, height=720)  # 720p
+            video = video.resized(height=720)  # 720p
             video.write_videofile(output_path, codec='libx264', bitrate='2500k', audio_bitrate="128k")
     threading.Thread(target=task).start()
 
 def convert_to_low_quality(input_path, output_path):
     def task():
         with VideoFileClip(input_path) as video:
-            video = resize(video, height=480)  # 480p
+            video = video.resized(height=480)  # 480p
             video.write_videofile(output_path, codec='libx264', bitrate='100k', audio_bitrate="64k")
     threading.Thread(target=task).start()
 
@@ -160,7 +167,7 @@ def convert_to_low_quality(input_path, output_path):
 def convert_to_very_low_quality(input_path, output_path):
     def task():
         with VideoFileClip(input_path) as video:
-            video = resize(video, height=240)  # 240p
+            video = video.resized(height=240)  # 240p
             video.write_videofile(output_path, codec='libx264', bitrate='30k', audio_bitrate="1k")
     threading.Thread(target=task).start()
 
