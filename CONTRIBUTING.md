@@ -34,15 +34,6 @@ git checkout -b fix/short-description
    By default, `DB_MODE=sqlite` uses a local database (`instance/caster.db`), so you don't need PostgreSQL running to develop or test. Never commit your `.env` file or real credentials.
    (SQLite is the only database implemented.)
 
-## Checks Before Opening a Pull Request
-
-Run linting and tests locally if you have dev tools installed:
-
-```bash
-ruff check .
-pytest
-```
-
 ## Pull Request Guidelines
 
 - Target the **`dev`** branch unless fixing an urgent issue on `beta` or `main`.
