@@ -302,7 +302,7 @@ def settings():
 
     token = request.cookies.get('token')
 
-    c.execute("SELECT displayname, pfp, bio FROM public.usercred WHERE token = ?", [token])
+    c.execute("SELECT displayname, pfp, bio FROM usercred WHERE token = ?", [token])
     result = c.fetchone()
     print(result)
 
