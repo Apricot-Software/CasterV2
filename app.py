@@ -481,7 +481,7 @@ async def post_search_api():
         FROM
             casterposts p
         WHERE
-            to_tsvector('english', p.postcontent) @@ to_tsquery(?)
+            p.postcontent LIKE ?
         ORDER BY 
             timestamp 
             DESC 
