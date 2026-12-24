@@ -29,7 +29,8 @@ valid_chars = "".join([string.digits, string.ascii_letters, "_"])
 valid_pass_chars = "".join([string.digits, string.ascii_letters, string.punctuation])
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR = Path(__file__)
+print(BASE_DIR)
+DB_PATH = BASE_DIR / "data.db"
 SCHEMA_PATH = BASE_DIR / "schema.sql"
 
 def init_db():
