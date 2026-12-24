@@ -1,6 +1,6 @@
 beautifulsoup4
-flask
-flask[async]
 bleach
-psycopg2-binary
+flask[async]
 gunicorn
+moviepy<2.0
+psycopg2-binary
