@@ -28,7 +28,7 @@ app.config['MAX_CONTENT_LENGTH'] = 1 * 1000 * 1000 * 1000
 valid_chars = "".join([string.digits, string.ascii_letters, "_"])
 valid_pass_chars = "".join([string.digits, string.ascii_letters, string.punctuation])
 
-BASE_DIR = Path(__file__)
+BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR = Path(__file__)
 SCHEMA_PATH = BASE_DIR / "schema.sql"
 
