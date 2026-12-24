@@ -1,5 +1,6 @@
 # Caster V2
 # Developed by Collin Davis
+import sqlite3
 import threading
 from pathlib import Path
 import time
@@ -66,13 +67,7 @@ def email_alert(subject, body, to):
 
 
 def convert_mentions_to_links(text, postid, sender_username):
-    conn = psycopg2.connect(
-        host=sql_host,
-        dbname=sql_dbname,
-        user=sql_user,
-        password=sql_password,
-        port=5432
-    )
+    conn = sqlite3.connect("data.db")
     c = conn.cursor()
 
     # Regular expression to find mentions in the text
