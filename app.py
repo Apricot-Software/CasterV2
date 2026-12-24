@@ -76,7 +76,7 @@ def convert_mentions_to_links(text, postid, sender_username):
     # Function to replace each mention with a link
     def replace_mention_with_link(match):
         username = match.group(1)
-        c.execute("SELECT email FROM usercred WHERE username = %s", [username])
+        c.execute("SELECT email FROM usercred WHERE username = ?", [username])
         email = c.fetchone()[0]
 
         with open('static/img/castersmall.png', 'rb') as img_file:
@@ -188,7 +188,7 @@ def search():
         conn = sqlite3.connect("data.db")
         c = conn.cursor()
 
-        c.execute('SELECT pfp FROM usercred WHERE token = %s', [token])
+        c.execute('SELECT pfp FROM usercred WHERE token = ?', [token])
 
         try:
             pfp = c.fetchone()[0]
@@ -213,7 +213,7 @@ def profile():
 
         c = conn.cursor()
 
-        c.execute("SELECT username FROM usercred WHERE token = %s", [token])
+        c.execute("SELECT username FROM usercred WHERE token = ?", [token])
 
         try:
             profile_user = c.fetchone()[0]
@@ -232,7 +232,7 @@ def smol_profile(profile_user):
 
         c = conn.cursor()
 
-        c.execute("SELECT pfp, displayname, bio, isveri FROM usercred WHERE username = %s", [profile_user])
+        c.execute("SELECT pfp, displayname, bio, isveri FROM usercred WHERE username = ?", [profile_user])
 
         user_data = c.fetchone()
         if user_data is None:
@@ -255,11 +255,11 @@ def smol_profile(profile_user):
 
         c = conn.cursor()
 
-        c.execute("SELECT username FROM usercred WHERE token = %s", [token])
+        c.execute("SELECT username FROM usercred WHERE token = ?", [token])
 
         profile_user = c.fetchone()[0]
 
-        c.execute("SELECT pfp, displayname, bio, isveri FROM usercred WHERE username = %s", [profile_user])
+        c.execute("SELECT pfp, displayname, bio, isveri FROM usercred WHERE username = ?", [profile_user])
 
         user_data = c.fetchone()
 
@@ -283,7 +283,7 @@ def create():
         conn = sqlite3.connect("data.db")
         c = conn.cursor()
 
-        c.execute('SELECT pfp FROM usercred WHERE token = %s', [token])
+        c.execute('SELECT pfp FROM usercred WHERE token = ?', [token])
 
         pfp = c.fetchone()[0]
         print(pfp)
@@ -302,7 +302,7 @@ def settings():
 
     token = request.cookies.get('token')
 
-    c.execute("SELECT displayname, pfp, bio FROM public.usercred WHERE token = %s", [token])
+    c.execute("SELECT displayname, pfp, bio FROM public.usercred WHERE token = ?", [token])
     result = c.fetchone()
     print(result)
 
@@ -326,15 +326,15 @@ def post():
     c = conn.cursor()
 
     c.execute(
-        "SELECT username, postcontent, messageid, timestamp, (SELECT COUNT(*) FROM casterposts WHERE refpostid = %s) AS refpost_count FROM casterposts WHERE messageid = %s",
+        "SELECT username, postcontent, messageid, timestamp, (SELECT COUNT(*) FROM casterposts WHERE refpostid = ?) AS refpost_count FROM casterposts WHERE messageid = ?",
         [post_id, post_id])
     fetchedPost = c.fetchone()
 
-    c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = %s", [fetchedPost[0]])
+    c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = ?", [fetchedPost[0]])
     userinfo = c.fetchone()
     print(userinfo)
     unixtime = round(float(fetchedPost[3]))
-    timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:%S')
+    timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:?')
 
     if userinfo is None:
         userinfo = ('static/img/userdefault.png', 'Deleted Account', None)
@@ -354,7 +354,7 @@ def post():
         replys = f"{str(fetchedPost[4])}"
         print()
 
-    c.execute("SELECT pfp FROM usercred WHERE token = %s", [token])
+    c.execute("SELECT pfp FROM usercred WHERE token = ?", [token])
 
     try:
         user_pfp = c.fetchone()[0]
@@ -409,7 +409,7 @@ async def post_api():
         ORDER BY 
             timestamp 
             DESC 
-            LIMIT 15 OFFSET %s
+            LIMIT 15 OFFSET ?
             """, [page])
 
     fetchedPosts = c.fetchall()
@@ -417,7 +417,7 @@ async def post_api():
     posts = []
 
     for post in fetchedPosts:
-        c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = %s", [post[0]])
+        c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = ?", [post[0]])
 
         userinfo = c.fetchone()
         if userinfo is None:
@@ -427,7 +427,7 @@ async def post_api():
             post = tuple(post)
         print(userinfo)
         unixtime = round(float(post[3]))
-        timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:%S')
+        timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:?')
         if userinfo:
             if userinfo[2] == "YES":
                 isveri = True
@@ -481,7 +481,7 @@ async def post_search_api():
         FROM
             casterposts p
         WHERE
-            to_tsvector('english', p.postcontent) @@ to_tsquery(%s)
+            to_tsvector('english', p.postcontent) @@ to_tsquery(?)
         ORDER BY 
             timestamp 
             DESC 
@@ -493,12 +493,12 @@ async def post_search_api():
     posts = []
 
     for post in fetchedPosts:
-        c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = %s", [post[0]])
+        c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = ?", [post[0]])
 
         userinfo = c.fetchone()
         print(userinfo)
         unixtime = round(float(post[3]))
-        timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:%S')
+        timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:?')
         if userinfo is None:
             userinfo = ('static/img/userdefault.png', 'Deleted Account', None)
             post = list(post)
@@ -557,12 +557,12 @@ async def reply_posts_api():
         FROM
             casterposts p
         WHERE
-            refpostid=%s
+            refpostid=?
         ORDER BY 
             timestamp 
             DESC 
             LIMIT 15
-            OFFSET %s
+            OFFSET ?
             """, [refid, page])
 
     fetchedPosts = c.fetchall()
@@ -570,12 +570,12 @@ async def reply_posts_api():
     posts = []
 
     for post in fetchedPosts:
-        c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = %s", [post[0]])
+        c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = ?", [post[0]])
 
         userinfo = c.fetchone()
         print(userinfo)
         unixtime = round(float(post[3]))
-        timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:%S')
+        timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:?')
         if userinfo is None:
             userinfo = ('static/img/userdefault.png', 'Deleted Account', None)
             post = list(post)
@@ -627,7 +627,7 @@ def user_post_api():
         c = conn.cursor()
 
         c.execute(
-            "SELECT username, postcontent, messageid, timestamp FROM casterposts WHERE username = %s ORDER BY timestamp DESC LIMIT 15 OFFSET %s",
+            "SELECT username, postcontent, messageid, timestamp FROM casterposts WHERE username = ? ORDER BY timestamp DESC LIMIT 15 OFFSET ?",
             [user, page])
 
         fetchedPosts = c.fetchall()
@@ -638,11 +638,11 @@ def user_post_api():
 
         for post in fetchedPosts:
             print(post)
-            c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = %s", [post[0]])
+            c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = ?", [post[0]])
             userinfo = c.fetchone()
             print(userinfo)
             unixtime = round(float(post[3]))
-            timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:%S')
+            timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:?')
             if userinfo:
                 if userinfo[2] == "YES":
                     isveri = True
@@ -675,18 +675,18 @@ def reply_chain_api():
     posts = []
 
     while buildLoop:
-        c.execute("SELECT username, postcontent, messageid, timestamp, refpostid, videoid FROM casterposts WHERE messageid = %s",
+        c.execute("SELECT username, postcontent, messageid, timestamp, refpostid, videoid FROM casterposts WHERE messageid = ?",
                   [id])
 
         post = c.fetchone()
 
         print(post)
 
-        c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = %s", [post[0]])
+        c.execute("SELECT pfp, displayname, isveri FROM usercred WHERE username = ?", [post[0]])
         userinfo = c.fetchone()
         print(userinfo)
         unixtime = round(float(post[3]))
-        timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:%S')
+        timestamp = datetime.datetime.utcfromtimestamp(unixtime).strftime('%Y-%m-%d %H:%M:?')
         if userinfo is None:
             userinfo = ('static/img/userdefault.png', 'Deleted Account', None)
             post = list(post)
@@ -730,13 +730,13 @@ def reply_chain_users_api():
     seen_usernames = set()
 
     while buildLoop:
-        c.execute("SELECT username, refpostid FROM casterposts WHERE messageid = %s", [id])
+        c.execute("SELECT username, refpostid FROM casterposts WHERE messageid = ?", [id])
         post = c.fetchone()
 
         if post:
             username = post[0]
             if username not in seen_usernames:
-                c.execute("SELECT pfp, bio, displayname, isveri FROM usercred WHERE username = %s", [username])
+                c.execute("SELECT pfp, bio, displayname, isveri FROM usercred WHERE username = ?", [username])
                 userinfo = c.fetchone()
                 if userinfo[3] == "YES":
                     isveri = True
@@ -772,7 +772,7 @@ def send_post_api():
 
         c = conn.cursor()
 
-        c.execute('SELECT username FROM usercred WHERE token = %s', [token])
+        c.execute('SELECT username FROM usercred WHERE token = ?', [token])
         result = c.fetchone()
         if result is None:
             return jsonify({"error": "Unauthorized"}), 401
@@ -806,7 +806,7 @@ def send_post_api():
             vid = None
 
         c.execute(
-            'INSERT INTO casterposts (messageid, username, postcontent, timestamp, videoid) VALUES (%s, %s, %s, %s, %s)',
+            'INSERT INTO casterposts (messageid, username, postcontent, timestamp, videoid) VALUES (?, ?, ?, ?, ?)',
             [messageid, username,
              convert_mentions_to_links(bleach.linkify(bleach.clean(postContent)), messageid, username), timestamp, vid])
 
@@ -825,7 +825,7 @@ def delete_post_api(post_id):
         c = conn.cursor()
 
         # Verify the token and get the username and isadmin status
-        c.execute('SELECT username, isadmin FROM usercred WHERE token = %s', [token])
+        c.execute('SELECT username, isadmin FROM usercred WHERE token = ?', [token])
         user_info = c.fetchone()
         if user_info is None:
             return jsonify({"error": "Unauthorized"}), 401
@@ -833,7 +833,7 @@ def delete_post_api(post_id):
         current_username, is_admin = user_info
 
         # Fetch the post details
-        c.execute('SELECT username, videoid FROM casterposts WHERE messageid = %s', [post_id])
+        c.execute('SELECT username, videoid FROM casterposts WHERE messageid = ?', [post_id])
         post = c.fetchone()
         if post is None:
             return jsonify({"error": "Post not found"}), 404
@@ -846,7 +846,7 @@ def delete_post_api(post_id):
 
         # Update the post content and username to indicate deletion
         c.execute(
-            'UPDATE casterposts SET postcontent = %s, username = null, videoid = null WHERE messageid = %s',
+            'UPDATE casterposts SET postcontent = ?, username = null, videoid = null WHERE messageid = ?',
             ['[Content Deleted]', post_id]
         )
 
@@ -880,7 +880,7 @@ def send_reply_post_api():
 
         c = conn.cursor()
 
-        c.execute('SELECT username FROM usercred WHERE token = %s', [token])
+        c.execute('SELECT username FROM usercred WHERE token = ?', [token])
 
         username = c.fetchone()[0]
         messageid = token_generator(20)
@@ -888,17 +888,17 @@ def send_reply_post_api():
         timestamp = time.time()
 
         c.execute(
-            'INSERT INTO casterposts (messageid, username, postcontent, timestamp, refpostid) VALUES (%s, %s, %s, %s, %s)',
+            'INSERT INTO casterposts (messageid, username, postcontent, timestamp, refpostid) VALUES (?, ?, ?, ?, ?)',
             [messageid, username,
              convert_mentions_to_links(bleach.linkify(bleach.clean(postContent)), messageid, username), timestamp,
              refid])
 
-        c.execute("SELECT username FROM casterposts WHERE messageid = %s", [refid])
+        c.execute("SELECT username FROM casterposts WHERE messageid = ?", [refid])
         ref_username = c.fetchone()[0]
         noticontent = f"@{username} replied to your post! Click to see"
         link = f"post?id={messageid}"
 
-        c.execute('INSERT INTO casternoti (noticontent, link, username) VALUES (%s, %s, %s)',
+        c.execute('INSERT INTO casternoti (noticontent, link, username) VALUES (?, ?, ?)',
                   [noticontent, link, ref_username])
         conn.commit()
         conn.close()
@@ -922,7 +922,7 @@ def uploadpfp():
 
     c = conn.cursor()
 
-    c.execute('SELECT username FROM usercred WHERE token = %s', [token])
+    c.execute('SELECT username FROM usercred WHERE token = ?', [token])
 
     username = c.fetchone()
 
@@ -936,7 +936,7 @@ def uploadpfp():
         if file and allowed_file(file.filename):
             pfp_file_path = os.path.join("static/usrpfp", f"{file_str}.png")
             file.save(pfp_file_path)
-            c.execute('UPDATE usercred SET pfp = %s WHERE token = %s', [pfp_file_path, token])
+            c.execute('UPDATE usercred SET pfp = ? WHERE token = ?', [pfp_file_path, token])
             conn.commit()
             conn.close()
             return jsonify({"message": "File successfully uploaded"}), 200
@@ -961,12 +961,12 @@ def updatedisplayname():
 
     c = conn.cursor()
 
-    c.execute('SELECT username FROM usercred WHERE token = %s', [token])
+    c.execute('SELECT username FROM usercred WHERE token = ?', [token])
 
     username = c.fetchone()
 
     if username is not None:
-        c.execute('UPDATE usercred SET displayname = %s WHERE token = %s', [bleach.clean(displayName), token])
+        c.execute('UPDATE usercred SET displayname = ? WHERE token = ?', [bleach.clean(displayName), token])
         conn.commit()
         conn.close()
         return jsonify({"message": "Display name successfully updated"}), 200
@@ -987,14 +987,14 @@ def updatebio():
 
     c = conn.cursor()
 
-    c.execute('SELECT username FROM usercred WHERE token = %s', [token])
+    c.execute('SELECT username FROM usercred WHERE token = ?', [token])
 
     username = c.fetchone()
 
     if username is not None:
         if len(bio) == 0:
             bio = "We don't know much about this person ):"
-        c.execute('UPDATE usercred SET bio = %s WHERE token = %s', [bleach.linkify(bleach.clean(bio)), token])
+        c.execute('UPDATE usercred SET bio = ? WHERE token = ?', [bleach.linkify(bleach.clean(bio)), token])
         conn.commit()
         conn.close()
         return jsonify({"message": "Bio successfully updated"}), 200
@@ -1016,7 +1016,7 @@ async def validatesignup():
             await asyncio.sleep(4)
             return redirect(request.url)
         c = conn.cursor()
-        c.execute("SELECT * FROM usercred WHERE username = %s", [str(username.lower())])
+        c.execute("SELECT * FROM usercred WHERE username = ?", [str(username.lower())])
         result = c.fetchone()
         if result is None:
             for char in username:
@@ -1025,7 +1025,7 @@ async def validatesignup():
                     return redirect(url_for('signup',
                                             message="Invalid character(s) in username (Only letters, numbers and underscores)"))
 
-            c.execute("SELECT * FROM usercred WHERE email = %s", [str(email)])
+            c.execute("SELECT * FROM usercred WHERE email = ?", [str(email)])
             result = c.fetchone()
             if result is None:
                 for char in password:
@@ -1047,11 +1047,11 @@ async def validatesignup():
                 h.update(bytes(password, encoding="utf-8"))
                 hashed_password = h.hexdigest()
                 c.execute(
-                    "INSERT INTO usercred (username, password, token, email, displayname, bio, pfp) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                    "INSERT INTO usercred (username, password, token, email, displayname, bio, pfp) VALUES (?, ?, ?, ?, ?, ?, ?)",
                     [username.lower(), hashed_password, sign_up_token, email, username.lower(),
                      f"Hello, world. I'm {username.lower()}.", "static/img/userdefault.png"])
                 email_token = token_generator()
-                c.execute("INSERT INTO emailtokens (token, email) VALUES (%s, %s)", [email_token, email])
+                c.execute("INSERT INTO emailtokens (token, email) VALUES (?, ?)", [email_token, email])
                 conn.commit()
                 conn.close()
                 print(email)
@@ -1086,7 +1086,7 @@ async def validatelogin():
         await asyncio.sleep(4)
         return redirect(request.url)
     c = conn.cursor()
-    c.execute("SELECT * FROM usercred WHERE (username = %s OR email = %s) AND password = %s",
+    c.execute("SELECT * FROM usercred WHERE (username = ? OR email = ?) AND password = ?",
               [str(username), str(username), str(hashed_password)])
     result = c.fetchone()
     if result is None:
@@ -1094,7 +1094,7 @@ async def validatelogin():
         return redirect(url_for('login', message="Incorrect Username or Password"))
 
     settoken = result[2]
-    c.execute("SELECT veriemail FROM usercred WHERE (username = %s OR email = %s)", [str(username), str(username)])
+    c.execute("SELECT veriemail FROM usercred WHERE (username = ? OR email = ?)", [str(username), str(username)])
     result = c.fetchone()
     if result[0] is None:
         conn.close()
@@ -1121,14 +1121,14 @@ def verifyemail():
         return redirect(url_for('login'))
     else:
         email_token = request.args.get('token')
-        c.execute("SELECT * FROM emailtokens WHERE token = %s ", [email_token])
+        c.execute("SELECT * FROM emailtokens WHERE token = ? ", [email_token])
         result = c.fetchone()
         if result is None:
             conn.close()
             return redirect(url_for('login'))
         else:
-            c.execute("DELETE FROM emailtokens WHERE token = %s", [email_token])
-            c.execute("UPDATE usercred SET veriemail = 'YES' WHERE email = %s", [result[1]])
+            c.execute("DELETE FROM emailtokens WHERE token = ?", [email_token])
+            c.execute("UPDATE usercred SET veriemail = 'YES' WHERE email = ?", [result[1]])
             conn.commit()
             conn.close()
             return redirect(url_for('login', message="Your email has been verified. You can now log in."))
